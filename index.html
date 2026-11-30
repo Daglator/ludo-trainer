@@ -8,7 +8,7 @@
 <meta name="theme-color" content="#0b0f1a">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icon-180.png">
-<title>Ludo Trainer - v1.024</title>
+<title>Ludo Trainer - v1.025</title>
 <style>
 *{box-sizing:border-box}
 html,body{margin:0;background:#0b0f1a;color:#f1f5f9;font-family:-apple-system,system-ui,sans-serif}
@@ -44,7 +44,7 @@ summary{font-size:18px;padding:10px 0;cursor:pointer}.cnt{color:#94a3b8;font-siz
 .hint{font-size:13px;color:#94a3b8;line-height:1.4}
 </style></head><body>
 <div id="setup">
-<h1>Ludo Trainer - v1.024</h1>
+<h1>Ludo Trainer - v1.025</h1>
 <div class="card">
 <div class="row"><label>Durata totale (minuti)</label><input id="dur" type="number" min="1" step="any" inputmode="decimal" value="10"></div>
 <div class="row"><label>Intervallo minimo (sec)</label><input id="mn" type="number" min="1" step="0.1" inputmode="decimal" value="2.5"></div>
@@ -84,7 +84,7 @@ summary{font-size:18px;padding:10px 0;cursor:pointer}.cnt{color:#94a3b8;font-siz
 
 <script>
 const DIRS={"avanti":[0,1,"↑"],"indietro":[0,-1,"↓"],"destra":[1,0,"→"],"sinistra":[-1,0,"←"],"avanti destra":[1,1,"↗"],"avanti sinistra":[-1,1,"↖"],"indietro destra":[1,-1,"↘"],"indietro sinistra":[-1,-1,"↙"],"nessuno":[0,0,"●"]};
-const FORMS=["F1","F2","F3","F4","F5","F6","F7"],TYPES=["attacco","parata","guardia","rin","nir","rin incrociato","nir incrociato"];
+const FORMS=["F1","F2","F3","F4","F5","F6","F7"],TYPES=["attacco","reazione","parata","guardia","rin","nir","rin incrociato","nir incrociato"];
 const slug=s=>s.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"");
 const uid=()=>"u"+Date.now().toString(36)+Math.random().toString(36).slice(2,6);
 // d(nome, tipo, movimento, forma)
@@ -94,8 +94,9 @@ d("Prima","parata","indietro"),d("Seconda","parata","indietro"),d("Terza","parat
 d("Prima Avanzata","parata","indietro"),d("Seconda Avanzata","parata","indietro"),d("Terza Avanzata","parata","indietro"),d("Quarta Avanzata","parata","indietro"),d("Quinta Avanzata","parata","indietro"),d("Sesta Avanzata","parata","indietro"),
 d("Terza d'Incontro","parata","avanti destra"),d("Quarta d'Incontro","parata","avanti sinistra"),d("Quinta d'Incontro","parata","avanti destra"),d("Sesta d'Incontro","parata","avanti sinistra"),
 d("Guardia di F1","guardia","nessuno","F1"),d("Guardia media","guardia","nessuno","F2","guardia-di-f2",["Guardia di F2"]),d("Guardia alta","guardia","indietro","F2"),d("Guardia bassa","guardia","avanti","F2","guardia-bassa-f2",null,{dyn:"bassa"}),
-d("Semiaffondo F2 basso in clemenza","attacco","avanti destra","F2","semiaffondo-f2-basso-in-clemenza",null,{mir:1}),
-d("Semiaffondo F2 basso in autorità","attacco","avanti sinistra","F2","semiaffondo-f2-basso-in-autorita",null,{mir:1}),
+d("Semiaffondo basso in clemenza di F2","attacco","avanti destra","F2","semiaffondo-f2-basso-in-clemenza",null,{mir:1}),
+d("Semiaffondo basso in autorità di F2","attacco","avanti sinistra","F2","semiaffondo-f2-basso-in-autorita",null,{mir:1}),
+d("Prima Assoluta","reazione","nessuno","F2","prima-assoluta",null,{g:"f"}),
 d("Rin mano dominante","rin","nessuno","Riscaldamento","rin-mano-dominante",null,{g:"m"}),
 d("Nir mano dominante","nir","nessuno","Riscaldamento","nir-mano-dominante",null,{g:"m"}),
 d("Rin mano secondaria","rin","nessuno","Riscaldamento","rin-mano-secondaria",null,{g:"m"}),
@@ -117,7 +118,7 @@ if(!Array.isArray(moves)){const old=J("lt_moves2")||J("lt_moves");
  else moves=[]}
 if(!Array.isArray(seen))seen=[];
 DEFAULT.forEach(b=>{if(!seen.includes(b.id)&&!moves.some(m=>m.id===b.id||(m.n===b.n&&(m.f||"")===b.f)))moves.push(clone(b))});
-moves.forEach(m=>{if(m.id==="guardia-di-f2"&&m.n==="Guardia di F2")m.n="Guardia media";if(m.id==="guardia-di-f2"&&m.n==="Guardia media"&&!m.al)m.al=["Guardia di F2"];if(m.id==="guardia-bassa-f2"&&!m.dyn){m.dyn="bassa";m.d="avanti"}});
+moves.forEach(m=>{if(m.id==="guardia-di-f2"&&m.n==="Guardia di F2")m.n="Guardia media";if(m.id==="guardia-di-f2"&&m.n==="Guardia media"&&!m.al)m.al=["Guardia di F2"];if(m.id==="guardia-bassa-f2"&&!m.dyn){m.dyn="bassa";m.d="avanti"}if(m.id==="semiaffondo-f2-basso-in-clemenza"&&m.n==="Semiaffondo F2 basso in clemenza")m.n="Semiaffondo basso in clemenza di F2";if(m.id==="semiaffondo-f2-basso-in-autorita"&&m.n==="Semiaffondo F2 basso in autorità")m.n="Semiaffondo basso in autorità di F2"});
 seen=[...new Set([...seen,...DEFAULT.map(x=>x.id)])];
 const sel=new Set(Array.isArray(selArr)?selArr.filter(id=>moves.some(m=>m.id===id)):[]);
 const saveMoves=()=>{W("lt_moves3",moves);W("lt_base3",seen)},saveSel=()=>W("lt_sel3",[...sel]);saveMoves();saveSel();
@@ -157,9 +158,10 @@ function rowEl(m){
  q(".d").onchange=e=>{m.d=e.target.value;saveMoves();meta()};
  q(".del").onclick=()=>{if(!confirm("Eliminare «"+m.n+"»?"))return;moves.splice(moves.indexOf(m),1);sel.delete(m.id);saveMoves();saveSel();render()};
  return r}
-const TORDER=["guardia","attacco","parata","rin","nir","rin incrociato","nir incrociato",""];
+const TORDER=["guardia","attacco","reazione","parata","rin","nir","rin incrociato","nir incrociato",""];
 const TL={guardia:{n:"GUARDIE",s:"Seleziona tutte le GUARDIE",d:"Deseleziona tutte le GUARDIE",c:(a,b)=>`GUARDIE ${a}/${b} SELEZIONATE`},
  attacco:{n:"ATTACCHI",s:"Seleziona tutti gli ATTACCHI",d:"Deseleziona tutti gli ATTACCHI",c:(a,b)=>`ATTACCHI ${a}/${b} SELEZIONATI`},
+ reazione:{n:"REAZIONI",s:"Seleziona tutte le REAZIONI",d:"Deseleziona tutte le REAZIONI",c:(a,b)=>`REAZIONI ${a}/${b} SELEZIONATE`},
  parata:{n:"PARATE",s:"Seleziona tutte le PARATE",d:"Deseleziona tutte le PARATE",c:(a,b)=>`PARATE ${a}/${b} SELEZIONATE`}};
 const tl=t=>{if(TL[t])return TL[t];const N=(t||"altro").toUpperCase();return{n:N,s:"Seleziona tutto: "+N,d:"Deseleziona tutto: "+N,c:(a,b)=>`${N} ${a}/${b} SELEZIONATI`}};
 function render(){
@@ -175,13 +177,13 @@ function render(){
    sub.innerHTML=`<summary>${tl(t).n}${f?" di "+f:""}</summary><div class="bar"><button class="chip" data-g data-f="${f}" data-t="${t}"></button></div><div class="hint cnt" data-cf="${f}" data-ct="${t}" style="margin:0 0 6px"></div>`;
    items.forEach(m=>sub.appendChild(rowEl(m)));det.appendChild(sub)});
   box.appendChild(det)});
- box.querySelectorAll("[data-g]").forEach(b=>b.onclick=()=>{const ids=idsOf(b.dataset.f,b.dataset.t).filter(selOK),all=ids.every(m=>sel.has(m.id));ids.forEach(m=>all?sel.delete(m.id):sel.add(m.id));saveSel();refresh()});
+ box.querySelectorAll("[data-g]").forEach(b=>b.onclick=()=>{const ids=idsOf(b.dataset.f,b.dataset.t).filter(selOK),any=ids.some(m=>sel.has(m.id));ids.forEach(m=>any?sel.delete(m.id):sel.add(m.id));saveSel();refresh()});
  refresh()}
 function refresh(){
  document.querySelectorAll("#list [data-id]").forEach(c=>{const mm=moves.find(x=>x.id===c.dataset.id);if(mm&&mm.seq&&!legFits(mm)){c.disabled=true;sel.delete(mm.id)}else c.disabled=false;c.checked=sel.has(c.dataset.id)});
  document.querySelectorAll("#list [data-leg]").forEach(h=>{const mm=moves.find(x=>x.id===h.dataset.leg);h.textContent=legFits(mm)?`Legatura di ${mm.seq.length} tecniche, 2 secondi ciascuna`:"Spazio insufficiente: aumenta il diametro per usarla"});
- document.querySelectorAll("#list [data-g]").forEach(b=>{const f=b.dataset.f,t=b.dataset.t,ids=idsOf(f,t).filter(selOK),all=ids.length&&ids.every(m=>sel.has(m.id)),verb=all?"Deseleziona":"Seleziona";
-  b.textContent=t===undefined?(f==="Riscaldamento"?verb+" tutti gli esercizi di riscaldamento":verb+" tutta la FORMA"+(f.replace(/\D/g,"")?" "+f.replace(/\D/g,""):"")):(all?tl(t).d:tl(t).s)+(f?" di "+f:"")});
+ document.querySelectorAll("#list [data-g]").forEach(b=>{const f=b.dataset.f,t=b.dataset.t,ids=idsOf(f,t).filter(selOK),all=ids.some(m=>sel.has(m.id)),verb=all?"Deseleziona":"Seleziona";
+  b.textContent=t===undefined?(f==="Riscaldamento"?verb+" tutte le tecniche di riscaldamento":verb+" tutta la FORMA"+(f.replace(/\D/g,"")?" "+f.replace(/\D/g,""):"")):(all?tl(t).d:tl(t).s)+(f?" di "+f:"")});
  document.querySelectorAll("#list .cnt").forEach(s=>{const ids=idsOf(s.dataset.cf,s.dataset.ct),n=ids.filter(m=>sel.has(m.id)).length;s.textContent=s.dataset.ct===undefined?n+"/"+ids.length+" selezionate":tl(s.dataset.ct).c(n,ids.length)});
  guards();check()}
 function getPool(){return moves.map((m,i)=>i).filter(i=>sel.has(moves[i].id)&&selOK(moves[i]))}
@@ -238,10 +240,15 @@ const PHRASES=[
  {t:"Raga! Fate cagare!"},{t:"Raga! Siete inguardabili!"},{t:"Non vi si può guardare!"}];
 const ORD=/^(prima|seconda|terza|quarta|quinta|sesta|settima|ottava|nona|decima)$/i;
 function fem(m){if(m.g)return m.g==="f";const w=m.n.trim().split(/\s+/),a=w[0].toLowerCase(),l=w[w.length-1];return ORD.test(a)||a==="guardia"||a==="legatura"||a==="la"||(/a$/i.test(l)&&!/^f\d$/i.test(l))}
+function nameRule(m){let r=/^(.*\S)\s+Assoluta$/i.exec(m.n);if(m.t==="reazione"&&r)return{short:r[1],key:r[1].toLowerCase(),pre:false};
+ r=/^(Semiaffondo.*?)\s+di\s+F\d$/i.exec(m.n);if(r)return{short:r[1],key:"semiaffondo",pre:true};return null}
+function callName(m){const r=nameRule(m);if(!r)return m.n;
+ const clash=run.pool.some(j=>{const o=moves[j];if(o===m)return false;const n=o.n.toLowerCase();return r.pre?(n.startsWith(r.key)&&(o.f||"")!==(m.f||"")):n===r.key});
+ return clash?m.n:r.short}
 const spokenName=(m,nm)=>{nm=nm||m.n;return run.dup.has(nm.toLowerCase())&&/^F\d$/.test(m.f||"")?nm+" di Forma "+m.f.replace(/\D/g,""):nm};
 function dzPhrase(){
  const m=moves[run.last];
- const ctx={canRepeat:pathOK(run.last,run.pos),name:spokenName(m),fem:fem(m)};
+ const ctx={canRepeat:pathOK(run.last,run.pos),name:spokenName(m,callName(m)),fem:fem(m)};
  let p=null;for(let k=0;k<40&&!p;k++){const c=PHRASES[Math.floor(Math.random()*PHRASES.length)];if((!c.ok||c.ok(ctx))&&(c!==run.lastPhrase||PHRASES.length<2))p=c}
  if(!p)p=PHRASES.find(c=>!c.ok)||PHRASES[0];
  run.lastPhrase=p;run.said++;run.next=Date.now()+rndT(run.c.mn,run.c.mx)*1000;
@@ -318,7 +325,7 @@ function go(p){
  run.pos=[p.nx,p.ny];if(run.pool.includes(p.i))run.seen.add(p.i);run.last=p.i;run.count++;run.tCount++;
  let gap=rndT(run.c.mn,run.c.mx)*1000;if(m.seq)gap+=stepsOf(p.i).length*2000;if(m.cnt!==undefined)gap+=m.cnt*2000;
  run.next=Date.now()+gap;
- const sp=spokenName(m,rnd1([m.n,...(m.al||[])]));
+ const sp=spokenName(m,m.al?rnd1([m.n,...m.al]):callName(m));
  $("name").textContent=sp;$("arrow").textContent=(m.seq||m.cnt!==undefined)?DIRS.nessuno[2]:v[2];
  $("dirtxt").textContent=[formLbl(m),m.t,m.seq?"legatura di "+m.seq.length+" tecniche":m.cnt!==undefined?m.cnt+" ripetizioni":dv==="nessuno"?"nessun passo":"passo: "+dv].filter(Boolean).join(" · ");
  say(m.cnt!==undefined?m.cnt+" "+m.n.toLowerCase()+"!":sp+"!");draw()}
